@@ -35,6 +35,7 @@ class TuiApp(App):
     def on_mount(self):
         self.ui = TextualUI(self)
         self.agent = Agent(ui=self.ui)
+        self.query_one("#input", Input).focus()
         self.run_worker(self._bootstrap, thread=True)
 
     @work(thread=True)

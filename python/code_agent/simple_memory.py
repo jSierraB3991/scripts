@@ -4,7 +4,7 @@ import libs
 import json
 
 class SimpleMemory:
-    def __init__(self, max_msg = 10, num_summarize=4):
+    def __init__(self, max_msg = 5, num_summarize=4):
         self.memory = []
         self.max_msg = max_msg
         self.num_summarize = num_summarize
