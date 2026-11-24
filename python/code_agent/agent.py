@@ -13,13 +13,7 @@ class Agent:
         self.init_memory()
         
     def get_data_proyect(self, savePRoyectStructure = True):
-        if savePRoyectStructure:
-            memory = get_memory_by_key(libs.KEY_STRUCTURE_PROJECT)
-            if not memory:
-                self.run_agent(user_input=f"Quiero que sepas la estructura del proyecto que vamos a contruir (No te salgas de este), puedes listar todos las carpetas con sub carpetas (del proyecto) (si se to olvida, las subcarpetas se liesta con la/s carpta/s padres ej:tools/database). Despúes de esto guardala la estructura en la base de datos de forma que puedas saber donde está cada archivo, y si cabias está estructura puedes modificarla con la key {libs.KEY_STRUCTURE_PROJECT}", show_message_final=False)
-
         memories = get_all_memories()
-        self.run_agent(user_input=f"Hola, soy un desarollador. Estos datos debes tenerlos en memoria, pero no es necesario guardalos, ya están guardados: {'\n'.join(mem.to_model() for mem in memories)} \n, después presentate saludandome (dando mi nombre) y presentate (con tu nobre también), en está ocasión no llames ninguna tool, ya que llenas la memoria innecesariamente",show_message_final=True)
         self.backup = self.messages.copy()
 
     def init_memory(self):
