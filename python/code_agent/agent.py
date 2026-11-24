@@ -52,22 +52,14 @@ class Agent:
                 f"{json.dumps(arguments, ensure_ascii=False)}"
             )   
             return True
-        while True:
-            verification_tool = f"voy a usar la herramienta: {function_name} con los argumentos: {arguments}  \n está de acuerdo? Y/n: "
-            response_user = self.ui.input(verification_tool)
-            if response_user.lower() == "y":
-                return True
-            else:
-                while True:
-                    why_user = self.ui.input("Porque no lo ha verificado?: ")
-                    if why_user.strip() != "":
-                        self.messages.append({
-                            "role": "user",
-                            "content": f"Error: El usuario no permitio la ejecución de la tool {function_name} por: '{why_user}'"
-                        })
-                        break
-                break
-        pass
+        allowed, reason = self.ui.confirm_tool(function_name, arguments)
+        if allowed:
+            return True
+        if reason.strip() != "":
+            self.messages.append({
+                "role": "user",
+                "content": f"Error: El usuario no permitio la ejecución de la tool {function_name} por: '{reason}'"
+            })
         return False
 
 
@@ -112,11 +104,8 @@ class Agent:
             self.ui.spinner_stop()
             asistant_messages = response.message
             
-            if  asistant_messages.thinking and asistant_messages.thinking != "":
-                self.ui.print({
-                    "role": asistant_messages.role,
-                    "content": asistant_messages.thinking
-                })
+            if libs.SHOW_THINKING and asistant_messages.thinking and asistant_messages.thinking != "":
+                self.ui.print(f"[thinking] {asistant_messages.thinking}")
             
             self.loop +=1
             if asistant_messages.get("tool_calls"):

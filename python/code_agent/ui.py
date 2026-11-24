@@ -14,6 +14,10 @@ class UIAdapter:
     def spinner_stop(self):
         pass
 
+    def confirm_tool(self, function_name, arguments):
+        """Devuelve (allowed, reason)."""
+        raise NotImplementedError
+
 
 class ConsoleUI(UIAdapter):
     def print(self, message="", end="\n", flush=False):
@@ -27,3 +31,16 @@ class ConsoleUI(UIAdapter):
 
     def spinner_stop(self):
         print("\033[92mListo\033[0m", flush=True)
+
+    def confirm_tool(self, function_name, arguments):
+        import json
+        while True:
+            verification_tool = f"voy a usar la herramienta: {function_name} con los argumentos: {arguments}  \n está de acuerdo? Y/n: "
+            response_user = input(verification_tool)
+            if response_user.lower() == "y":
+                return (True, "")
+            else:
+                while True:
+                    why_user = input("Porque no lo ha verificado?: ")
+                    if why_user.strip() != "":
+                        return (False, why_user.strip())

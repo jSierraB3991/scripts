@@ -30,3 +30,18 @@ class TextualUI:
     def submit_input(self, text):
         self._input_result = text
         self._input_event.set()
+
+    def confirm_tool(self, function_name, arguments):
+        from tui.confirm_modal import ConfirmToolModal
+        ev = threading.Event()
+        holder = {"result": (False, "cancelado")}
+
+        def show():
+            def cb(res):
+                holder["result"] = res if res is not None else (False, "cancelado")
+                ev.set()
+            self.app.push_screen(ConfirmToolModal(function_name, arguments), cb)
+
+        self.app.call_from_thread(show)
+        ev.wait()
+        return holder["result"]

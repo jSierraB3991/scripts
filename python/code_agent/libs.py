@@ -22,6 +22,8 @@ ROL_SYSTEM = "system"
 DESCRIPT_USER_APP = "Nombre del usuario de la aplicación"
 
 dir_no_list = ["__pycache__", ".venv", "venv", ".git", ".vscode", "node_modules", "build", "dist"]
+
+SHOW_THINKING = False
 files_no_list = [".env", ".gitignore", "memories.db"]
 
 def random_string() ->str:
