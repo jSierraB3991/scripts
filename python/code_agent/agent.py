@@ -2,12 +2,13 @@ import ollama
 import json
 import libs
 from tools.tools_descript import my_tools, available_tools,tools_with_question
-from progress_bar import  BarraCarga
 from tools.database.get_all_memories import get_all_memories
 from tools.database.get_memory_by_key_tool import get_memory_by_key
+from ui import ConsoleUI
 
 class Agent:
-    def __init__(self):
+    def __init__(self, ui=None):
+        self.ui = ui if ui is not None else ConsoleUI()
         self.loop = 0
         self.init_memory()
         
@@ -46,25 +47,25 @@ class Agent:
 
     def restart_memory(self):
 
-        print("\033[91mLimpiando la memoria\033[0m")
+        self.ui.print("\033[91mLimpiando la memoria\033[0m")
         self.loop = 0
         self.messages = self.backup
 
     def validate_tool(self, function_name: str, arguments: any) -> bool:
         if function_name not in tools_with_question:
-            print(
+            self.ui.print(
                 f"\n[TOOL {function_name}]"
                 f"{json.dumps(arguments, ensure_ascii=False)}"
             )   
             return True
         while True:
             verification_tool = f"voy a usar la herramienta: {function_name} con los argumentos: {arguments}  \n está de acuerdo? Y/n: "
-            response_user = input(verification_tool)
+            response_user = self.ui.input(verification_tool)
             if response_user.lower() == "y":
                 return True
             else:
                 while True:
-                    why_user = input("Porque no lo ha verificado?: ")
+                    why_user = self.ui.input("Porque no lo ha verificado?: ")
                     if why_user.strip() != "":
                         self.messages.append({
                             "role": "user",
@@ -107,19 +108,18 @@ class Agent:
         while True:
             if self.loop > libs.MAX_LOOP_AGENT:
                 self.restart_memory()
-                print(f"Reiniciando consulta del usuario: '{user_input}'")
+                self.ui.print(f"Reiniciando consulta del usuario: '{user_input}'")
                 self.messages.append({
                     "role": libs.ROL_USER,
                     "content": user_input,
                 })
-            chargeBar = BarraCarga()
-            chargeBar.iniciar()
+            self.ui.spinner_start()
             response = ollama.chat(model=libs.MODEL, messages=self.messages, tools=my_tools)
-            chargeBar.finalizar()
+            self.ui.spinner_stop()
             asistant_messages = response.message
             
             if  asistant_messages.thinking and asistant_messages.thinking != "":
-                print({
+                self.ui.print({
                     "role": asistant_messages.role,
                     "content": asistant_messages.thinking
                 })
@@ -135,12 +135,12 @@ class Agent:
 
             if asistant_messages.content != "":
                 self.loop = 0
-                print("\nAgent:")
-                print(asistant_messages.content if asistant_messages != "" else asistant_messages)
+                self.ui.print("\nAgent:")
+                self.ui.print(asistant_messages.content if asistant_messages != "" else asistant_messages)
                 break
 
             if asistant_messages.thinking == None or asistant_messages.thinking == "":
-                print("\033[91mRegañando al asistente XD\033[0m")
+                self.ui.print("\033[91mRegañando al asistente XD\033[0m")
                 self.messages.append({
                     "role": libs.ROL_USER,
                     "content": "no hiciste ni una verga",
@@ -150,15 +150,15 @@ class Agent:
 
     def print_bye(self, message="adiós", tipo_color=libs.RED):
         emoji = "👋"
-        print(f"{tipo_color}{libs.YELLOW} {emoji} {message} {libs.RESET}")
+        self.ui.print(f"{tipo_color}{libs.YELLOW} {emoji} {message} {libs.RESET}")
         pass
 
     def prepare(self, name_user: str):
-        print("Escribe 'exit' para salir.")
+        self.ui.print("Escribe 'exit' para salir.")
         while True:
             try:
-                user_input = input(f"{name_user} - {libs.MODEL} > ")
-            except KeyboardInterrupt:
+                user_input = self.ui.input(f"{name_user} - {libs.MODEL} > ")
+            except (KeyboardInterrupt, EOFError):
                 self.print_bye("Saliendo por interrupción")
                 break
 

@@ -3,7 +3,7 @@ import random
 import sys
 import subprocess
 
-MODEL = "qwen3.5:4b"
+MODEL = "lfm2.5-thinking:1.2b"
 MAX_LOOP_AGENT  = 15
 
 RESET = "\033[0m"       # Volver al color normal
