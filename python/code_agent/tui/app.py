@@ -3,6 +3,7 @@ from textual.containers import Vertical
 from textual.widgets import Header, Footer, Static, Input, RichLog
 from textual.binding import Binding
 from textual import work
+import libs
 
 from agent import Agent
 from tui.ui_adapter import TextualUI
@@ -22,9 +23,12 @@ class TuiApp(App):
 
     def __init__(self, name_user: str):
         super().__init__()
+        self.title = f"Code Agent - {libs.MODEL}"
         self.name_user = name_user
         self.agent = None
         self.ui = None
+        self._history = []
+        self._hist_idx = 0
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True)
@@ -56,6 +60,8 @@ class TuiApp(App):
         event.input.value = ""
         if not text:
             return
+        self._history.append(text)
+        self._hist_idx = len(self._history)
         if text.lower() in ("exit", "quit"):
             self.exit()
             return
@@ -71,3 +77,16 @@ class TuiApp(App):
 
     def action_clear(self):
         self.query_one("#chat", RichLog).clear()
+
+    def on_key(self, event):
+        inp = self.query_one("#input", Input)
+        if not inp.has_focus:
+            return
+        if event.key == "up" and self._history:
+            self._hist_idx = max(0, self._hist_idx - 1)
+            inp.value = self._history[self._hist_idx]
+            event.stop()
+        elif event.key == "down" and self._history:
+            self._hist_idx = min(len(self._history), self._hist_idx + 1)
+            inp.value = self._history[self._hist_idx] if self._hist_idx < len(self._history) else ""
+            event.stop()
