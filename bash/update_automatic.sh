@@ -56,8 +56,10 @@ function downloading_brave {
 }
 
 function downloading_dbeaver {
-    url=$1
+    version=$1
     out="dbeaver.tar.gz"
+
+    url=$(curl -s -I "https://dbeaver.io/$1" | grep -i '^location' | awk '{print $2}' | tr -d '\r')
 
     cd $HOME/Descargas/programs
     echo "Downloading new version of dbeaver $version"
